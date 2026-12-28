@@ -40,6 +40,26 @@ select{font:inherit;background:var(--bg);color:var(--t);border:1px solid var(--l
 .img b{position:absolute;right:5px;z-index:2;background:#172033;color:#fff;font-size:11px;padding:2px 6px;border-radius:4px}.tf{top:44%;color:#ffe08a!important}.tc{bottom:6px}.e-nm .tc{background:#08785a}.e-ex .tc{background:#4d7c0f}.e-gd .tc{background:#a16207}.e-lp .tc{background:#c2410c}.e-pl .tc,.e-po .tc{background:#b91c1c}
 .e-lp::before,.e-pl::before,.e-po::before{content:"";position:absolute;inset:0;z-index:1;background:repeating-linear-gradient(63deg,transparent 0 23px,#fff6 23px 24px,transparent 24px 57px);opacity:.35}.e-pl::before,.e-po::before{opacity:.7;box-shadow:inset 0 0 18px 5px #000a}
 .set{display:block;width:100%;text-align:left;margin-bottom:6px}
+
+/* Ecrã de autenticação: nada da plataforma é apresentado antes da sessão estar pronta. */
+body:not(.autenticado) > main,
+body:not(.autenticado) > #toast,
+body:not(.autenticado) > #est,
+body:not(.autenticado) > #sair { display:none !important; }
+body:not(.autenticado) { min-height:100vh; background:#0b0d17 !important; }
+body:not(.autenticado) #login {
+  position:fixed; inset:0; margin:auto; width:min(420px,calc(100vw - 32px));
+  max-width:none; padding:28px; border-radius:18px; text-align:center;
+  box-shadow:0 24px 90px #000b; z-index:9999;
+}
+body:not(.autenticado) #login::backdrop {
+  background:radial-gradient(circle at 50% 35%,#252b4a 0,#0b0d17 70%);
+  backdrop-filter:blur(14px);
+}
+#login h2 { margin-top:0; }
+#login input { width:100% !important; padding:12px; }
+#login #l_b { width:100%; margin-top:8px; background:var(--a); color:#fff; }
+
 </style>
 <div id="toast" role="status"></div>
 <main><h1>Gestão Cardmarket <small style="font-size:14px;color:#a7adc8">versão 9</small></h1><nav id="nav"></nav><div id="v"></div><iframe id="ev" title="Calculadora EV" hidden></iframe></main>
@@ -336,7 +356,7 @@ addEventListener('beforeunload',e=>{if(pendente||aGravar){e.preventDefault();e.r
 const i9=importar;importar=()=>{const t=P.tipo;i9();if(t=='stock'&&!P)carregarGuia()};
 $('main').inert=true;estado('A carregar os teus dados…');
 function arrancar(){$('main').inert=true;estado('A carregar os teus dados…');sb('app_data?id=eq.1&select=data,rev').then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(rows=>{const row=rows[0];if(!row)throw Error('esta conta não tem acesso aos dados');
-if(row?.data&&Object.keys(row.data).length)D=row.data;rev=row?.rev||0;prep();ready=true;$('main').inert=false;estado('Dados carregados');render();carregarGuia();backupAutomatico()})
+if(row?.data&&Object.keys(row.data).length)D=row.data;rev=row?.rev||0;prep();ready=true;document.body.classList.add('autenticado');$('main').inert=false;estado('Dados carregados');render();carregarGuia();backupAutomatico()})
 .catch(e=>estado('Não foi possível carregar: '+e.message,1))}
 document.body.insertAdjacentHTML('beforeend','<button id="sair" style="position:fixed;right:12px;top:12px">Sair</button>');
 $('#sair').onclick=()=>{try{localStorage.removeItem(RT)}catch(e){}location.reload()};
